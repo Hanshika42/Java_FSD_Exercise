@@ -1,7 +1,8 @@
-package com.training.employeemanagement.dto;
+
+package com.training.employeeregisteration.dto;
 
 public record EmployeeResponse(
-        Integer id,
+        String id,
         String firstName,
         String lastName,
         String email,

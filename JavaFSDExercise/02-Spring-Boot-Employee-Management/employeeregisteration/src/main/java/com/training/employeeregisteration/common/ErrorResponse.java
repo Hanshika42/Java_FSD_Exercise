@@ -1,4 +1,4 @@
-package com.training.employeemanagement.common;
+package com.training.employeeregisteration.common;
 
 import java.time.LocalDateTime;
 import java.util.Map;

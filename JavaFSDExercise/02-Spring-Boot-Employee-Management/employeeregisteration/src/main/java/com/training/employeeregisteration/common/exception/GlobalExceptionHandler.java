@@ -1,23 +1,28 @@
-package com.training.employeemanagement.common.exception;
 
-import com.training.employeemanagement.common.ErrorResponse;
+package com.training.employeeregisteration.common.exception;
+
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import com.training.employeeregisteration.common.ErrorResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(
-            ResourceNotFoundException ex) {
+    private static final Logger logger =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         return buildError(
                 HttpStatus.NOT_FOUND,
                 "Resource not found",
@@ -27,9 +32,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DuplicateEmailException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicate(
-            DuplicateEmailException ex) {
-
+    public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateEmailException ex) {
         return buildError(
                 HttpStatus.CONFLICT,
                 "Duplicate resource",
@@ -39,8 +42,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidation(
-            MethodArgumentNotValidException ex) {
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
 
         Map<String, String> validationErrors = new LinkedHashMap<>();
 
@@ -63,6 +65,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+
+        logger.error("Unexpected error occurred: ", ex);
 
         return buildError(
                 HttpStatus.INTERNAL_SERVER_ERROR,

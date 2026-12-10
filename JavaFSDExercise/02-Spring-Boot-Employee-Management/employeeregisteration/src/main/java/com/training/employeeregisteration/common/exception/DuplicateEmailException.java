@@ -1,4 +1,4 @@
-package com.training.employeemanagement.common.exception;
+package com.training.employeeregisteration.common.exception;
 
 public class DuplicateEmailException extends RuntimeException {
 

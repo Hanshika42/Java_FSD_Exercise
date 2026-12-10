@@ -1,8 +1,15 @@
-package com.training.employeemanagement.model;
 
+package com.training.employeeregisteration.model;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+@Document(collection = "employees")
 public class Employee {
 
-    private Integer id;
+    @Id
+    private String id;
+
     private String firstName;
     private String lastName;
     private String email;
@@ -14,10 +21,9 @@ public class Employee {
     public Employee() {
     }
 
-    public Employee(Integer id, String firstName, String lastName,
+    public Employee(String firstName, String lastName,
                     String email, String mobileNumber,
                     String department, String designation, Double salary) {
-        this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -27,8 +33,8 @@ public class Employee {
         this.salary = salary;
     }
 
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
     public String getFirstName() { return firstName; }
     public void setFirstName(String firstName) { this.firstName = firstName; }
