@@ -7,10 +7,9 @@ import io.swagger.v3.oas.annotations.info.Info;
 
 @Configuration
 @OpenAPIDefinition(info = @Info(
-        title = "User Registration API",
+        title = "Approval Workflow API",
         version = "1.0",
-        description = "Beginner Spring Boot user registration and CRUD API"
+        description = "Approval workflow REST API (no login). Send the acting user's id in the X-User-Id header for /api/requests endpoints."
 ))
 public class OpenApiConfig {
 }
-

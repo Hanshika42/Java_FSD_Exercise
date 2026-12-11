@@ -1,10 +1,10 @@
 package com.training.approvalworkflow.dto;
 
-import java.time.Instant;
-
 import com.training.approvalworkflow.enums.RequestCategory;
 import com.training.approvalworkflow.enums.RequestPriority;
 import com.training.approvalworkflow.enums.RequestStatus;
+import java.time.Instant;
+import java.util.List;
 
 public record RequestResponseDto(
         String id,
@@ -14,9 +14,19 @@ public record RequestResponseDto(
         RequestCategory category,
         RequestPriority priority,
         RequestStatus status,
-        String createdByName,
-        String assignedReviewerName,
+        RequestActorDto createdBy,
+        RequestActorDto assignedReviewer,
         Instant submittedAt,
+        SlaResponseDto sla,
+        Instant escalatedAt,
+        DecisionResponseDto decision,
+        Instant closedAt,
+        Boolean archived,
+        Instant archivedAt,
+        Boolean deleted,
+        Instant deletedAt,
+        List<HistoryEntryResponseDto> history,
         Instant createdAt,
-        Instant updatedAt
-) {}
+        Instant updatedAt,
+        Long version) {
+}

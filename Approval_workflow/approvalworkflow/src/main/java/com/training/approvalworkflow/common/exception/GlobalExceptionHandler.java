@@ -1,157 +1,98 @@
 package com.training.approvalworkflow.common.exception;
 
+import com.training.approvalworkflow.common.ErrorResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
-
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import com.training.approvalworkflow.common.ErrorResponse;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private ResponseEntity<ErrorResponse> buildErrorResponse(
-            HttpStatus status,
-            String message,
-            String path,
-            Map<String, String> fieldErrors) {
-
-        ErrorResponse response = new ErrorResponse(
-                false,
-                message,
-                status.value(),
-                path,
-                Instant.now(),
-                fieldErrors
-        );
-
-        return ResponseEntity.status(status).body(response);
-    }
-
-    // Resource not found - 404
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNotFound(
-            ResourceNotFoundException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.NOT_FOUND,
-                ex.getMessage(),
-                request.getRequestURI(),
-                null
-        );
+    public ResponseEntity<ErrorResponse> notFound(ResourceNotFoundException e, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), req, Map.of());
     }
 
-    // Duplicate email - 409
-    @ExceptionHandler(DuplicateEmailException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicateEmail(
-            DuplicateEmailException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.CONFLICT,
-                ex.getMessage(),
-                request.getRequestURI(),
-                null
-        );
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> noRoute(NoResourceFoundException e, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, "Endpoint not found", req, Map.of());
     }
 
-    // General conflict - 409
-    @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<ErrorResponse> handleConflict(
-            ConflictException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.CONFLICT,
-                ex.getMessage(),
-                request.getRequestURI(),
-                null
-        );
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> forbidden(ForbiddenException e, HttpServletRequest req) {
+        return build(HttpStatus.FORBIDDEN, e.getMessage(), req, Map.of());
     }
 
-    // Bad request - 400
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ErrorResponse> missingHeader(MissingRequestHeaderException e, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, "Missing request header '" + e.getHeaderName() + "'", req, Map.of());
+    }
+
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<ErrorResponse> handleBadRequest(
-            BadRequestException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.BAD_REQUEST,
-                ex.getMessage(),
-                request.getRequestURI(),
-                null
-        );
+    public ResponseEntity<ErrorResponse> badRequest(BadRequestException e, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, e.getMessage(), req, Map.of());
     }
 
-    // DTO validation errors - 400
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleValidationErrors(
-            MethodArgumentNotValidException ex,
-            HttpServletRequest request) {
-
-        Map<String, String> errors = new HashMap<>();
-
-        ex.getBindingResult().getFieldErrors().forEach(error ->
-                errors.put(error.getField(), error.getDefaultMessage())
-        );
-
-        return buildErrorResponse(
-                HttpStatus.BAD_REQUEST,
-                "Validation failed",
-                request.getRequestURI(),
-                errors
-        );
-    }
-
-    // Constraint validation errors - 400
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ErrorResponse> handleConstraintViolation(
-            ConstraintViolationException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.BAD_REQUEST,
-                ex.getMessage(),
-                request.getRequestURI(),
-                null
-        );
-    }
-
-    // Invalid JSON or unreadable request body - 400
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidBody(
-            HttpMessageNotReadableException ex,
-            HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.BAD_REQUEST,
-                "Invalid request body or data format",
-                request.getRequestURI(),
-                null
-        );
+    public ResponseEntity<ErrorResponse> unreadable(HttpMessageNotReadableException e, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, "Malformed JSON or invalid enum value in request body", req, Map.of());
     }
 
-    // Unexpected errors - 500
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGeneralException(
-            Exception ex,
-            HttpServletRequest request) {
 
-        return buildErrorResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "An unexpected error occurred",
-                request.getRequestURI(),
-                null
-        );
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> typeMismatch(MethodArgumentTypeMismatchException e, HttpServletRequest req) {
+        String message = "Invalid value '" + e.getValue() + "' for parameter '" + e.getName() + "'";
+        return build(HttpStatus.BAD_REQUEST, message, req, Map.of());
+    }
+
+    @ExceptionHandler({MissingServletRequestParameterException.class, IllegalArgumentException.class})
+    public ResponseEntity<ErrorResponse> badParameter(Exception e, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, e.getMessage(), req, Map.of());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> validation(MethodArgumentNotValidException e, HttpServletRequest req) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        e.getBindingResult().getFieldErrors()
+                .forEach(fe -> errors.put(fe.getField(), fe.getDefaultMessage()));
+        return build(HttpStatus.BAD_REQUEST, "Validation failed", req, errors);
+    }
+
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResponseEntity<ErrorResponse> duplicate(DuplicateKeyException e, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, "Duplicate value violates a unique index", req, Map.of());
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> methodNotAllowed(HttpRequestMethodNotSupportedException e,
+                                                             HttpServletRequest req) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED, e.getMessage(), req, Map.of());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> other(Exception e, HttpServletRequest req) {
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error", req, Map.of());
+    }
+
+    private ResponseEntity<ErrorResponse> build(HttpStatus status, String message, HttpServletRequest req,
+                                                   Map<String, String> errors) {
+        ErrorResponse body = new ErrorResponse(
+                false, message, status.value(), req.getRequestURI(), Instant.now(), errors);
+        return ResponseEntity.status(status).body(body);
     }
 }

@@ -1,14 +1,6 @@
-
 package com.training.approvalworkflow.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
-public record RequestDecisionDto(
-
-    @NotBlank
-    String reviewerUserId,
-
-    String reason
-
-) {
+public record RequestDecisionDto(@Size(max = 1000) String reason) {
 }
