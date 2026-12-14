@@ -1,0 +1,3 @@
+package com.ridehailing.notification;
+import java.util.*; import com.ridehailing.model.user.User;
+public final class SmsNotifier implements Notifier { private static final Set<RideEvent> IMPORTANT=EnumSet.of(RideEvent.CAPTAIN_ASSIGNED,RideEvent.RIDE_COMPLETED,RideEvent.PAYMENT_SUCCESS,RideEvent.PAYMENT_FAILED,RideEvent.RIDE_CANCELLED); private final NotificationLog log; public SmsNotifier(NotificationLog log){this.log=Objects.requireNonNull(log);} public boolean handles(RideEvent e){return IMPORTANT.contains(e);} public void notify(User u,RideEvent e,String m){if(handles(e))log.add(u,e,"SMS: "+m);} }

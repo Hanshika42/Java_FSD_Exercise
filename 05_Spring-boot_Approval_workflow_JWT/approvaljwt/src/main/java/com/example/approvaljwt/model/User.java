@@ -1,0 +1,35 @@
+package com.example.approvaljwt.model;
+
+import java.time.Instant;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.example.approvaljwt.model.enums.Role;
+
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@Document(collection = "users")
+public class User {
+
+    @Id
+    private String id;
+
+    private String name;
+
+    @Indexed(unique = true)
+    private String email;
+
+    private String passwordHash;
+    private Role role;
+    private Boolean active = true;
+    private Integer activeRequestCount = 0;
+    private Instant lastLoginAt;
+    private Instant createdAt;
+    private Instant updatedAt;
+    private Long version = 0L;
+}

@@ -1,0 +1,3 @@
+package com.ridehailing.service;
+import java.time.LocalDateTime; import java.util.*; import com.ridehailing.model.common.Location; import com.ridehailing.model.user.Captain; import com.ridehailing.exception.CaptainNotEligibleException;
+public final class CaptainService { private final Map<String,Captain> captains=new LinkedHashMap<>(); public void register(Captain c){captains.put(c.getId(),Objects.requireNonNull(c));} public List<Captain> all(){return List.copyOf(captains.values());} public void bringOnline(Captain c,Location l,LocalDateTime t)throws CaptainNotEligibleException{c.verifyKyc();c.goOnline(l,t);} }

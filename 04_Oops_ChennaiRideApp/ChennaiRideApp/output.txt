@@ -1,0 +1,116 @@
+====================================================
+             CHENNAI RIDE APP - SIMULATED DAY
+====================================================
+Clock starts: 2026-12-14T08:30
+Seed data: 4 customers, 8 captains (2 per vehicle type)
+Route: Egmore -> Tambaram (24.00 km)
+
+1. FARE ESTIMATES - 09:10
+
+Vehicle: Bike
+Distance: 23.996426955165845 km
+Estimated Time: 86 minutes
+Surge: 1.1x
+Estimated Fare: ?195.78
+
+Vehicle: Auto
+Distance: 23.996426955165845 km
+Estimated Time: 110 minutes
+Surge: 1.1x
+Estimated Fare: ?438.86
+
+Vehicle: Cab Economy
+Distance: 23.996426955165845 km
+Estimated Time: 75 minutes
+Surge: 1.1x
+Estimated Fare: ?548.30
+
+Vehicle: Cab Premium
+Distance: 23.996426955165845 km
+Estimated Time: 75 minutes
+Surge: 1.1x
+Estimated Fare: ?780.92
+
+2. FARE RECEIPT WORKED EXAMPLE 1
+========== FARE RECEIPT ==========
+Fare before surge: ?227.50
+Waiting charge:    ?0.00
+Surge charge:      ?0.00
+Night charge:      ?0.00
+----------------------------------
+Trip fare:         ?227.50
+Coupon discount:   -?0.00
+Previous fees:     ?0.00
+----------------------------------
+Subtotal:          ?227.50
+GST (5%):          ?11.38
+TOTAL:             ?238.88
+==================================
+
+================ 12 INTEGRATED DAY SCENARIOS ================
+[PASS] Scenario 1: Happy path and wallet payment ? wallet debited and ride completed
+[PASS] Scenario 2: Long-trip rejection and next-captain acceptance ? nearest short-trip captain rejected; next captain accepted within three-rejection limit
+[PASS] Scenario 3: Late cancellation fee carried to next paid ride ? fee included in next receipt, settled to original captain, then cleared
+[PASS] Scenario 4: Five-minute customer no-show ? no-show fee recorded after waiting window
+[PASS] Scenario 5: Two wrong OTP attempts then success ? third entry matched customer OTP
+[PASS] Scenario 6: Three wrong OTP attempts auto-cancel ? ride cancelled without customer fee
+[PASS] Scenario 7: One destination change ? second destination change rejected
+[PASS] Scenario 8: End trip early ? actual route 12.00 km replaces planned 24.00 km
+[PASS] Scenario 9: UPI outage and cash retry ? pending payment blocks new booking; cash retry clears lock and completes ride
+[PASS] Scenario 10: Cash dues threshold ? ?650 dues excludes captain from cash matching; settlement restores eligibility
+[PASS] Scenario 11: Night ride and FIRSTRIDE coupon ? night surcharge, ?50 discount and one-time coupon usage applied
+[PASS] Scenario 12: Ratings and balanced earnings report ? completed-ride rating, duplicate prevention, flagging and ledger reconciliation
+
+END-OF-DAY EARNINGS
+Customer payments: ?427.88
+CAP-2009 | customer paid=?238.88 | captain net=?182.00 | commission=?45.50 | GST=?11.38 | cash=?0.00 | digital=?238.88
+CAP-2018 | customer paid=?189.00 | captain net=?144.00 | commission=?36.00 | GST=?9.00 | cash=?189.00 | digital=?0.00
+Leaderboard: [Captain Nine (4.00), Captain One (3.00)]
+Flagged captains: [Captain One]
+Books balanced: YES
+--------------------------------------------------------------
+SCENARIOS PASSED: 12/12
+
+ALL 12 SCENARIOS PASSED.
+====================================================
+CHENNAI RIDE APP SELF-CHECK
+[PASS] Money rounds HALF_UP
+[PASS] Money rejects negative subtraction
+[PASS] Money value equality
+[PASS] Money zero
+[PASS] Money plus
+[PASS] Money percent
+[PASS] Money min
+[PASS] Money max
+[PASS] Location distance symmetric
+[PASS] Location equals
+[PASS] Bike TN plate accepted
+[PASS] Non-TN plate rejected
+[PASS] Bike minimum fare
+[PASS] Auto seats
+[PASS] Auto rejects 4
+[PASS] Cab AC
+[PASS] Surge peak hotspot demand
+[PASS] Surge no supply
+[PASS] Worked example 1 total
+[PASS] Worked example 2 total
+[PASS] Worked example 2 GST
+[PASS] Fare receipt fields are final
+[PASS] SMS ignores ride-start event
+[PASS] SMS handles payment failure
+[PASS] Cash payment succeeds
+[PASS] Payment object cannot be reused
+[PASS] Wallet rejects insufficient funds
+[PASS] Failed wallet payment leaves balance unchanged
+[PASS] UPI succeeds outside outage
+[PASS] Surge capped at 2
+[PASS] Surge minimum 1
+[PASS] Bike type
+[PASS] Auto type
+[PASS] Economy type
+[PASS] Premium type
+[PASS] UPI outage becomes pending
+[PASS] Ride destination change updates actual distance
+[PASS] Second ride destination change rejected
+[PASS] Captain cash dues threshold is strict greater-than-500
+SELF-CHECK RESULT: 39 passed, 0 failed
