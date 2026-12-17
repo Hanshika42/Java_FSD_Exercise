@@ -7,6 +7,10 @@ import org.springframework.stereotype.Service;
 
 import com.example.approvaljwt.repository.UserRepository;
 
+/**
+ * Loads users from MongoDB for login (by email)
+ * and for the JWT filter (by id).
+ */
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
@@ -20,12 +24,14 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) {
         return users.findByEmailIgnoreCase(email)
                 .map(UserPrincipal::new)
-                .orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("Invalid credentials"));
     }
 
     public UserPrincipal loadById(String id) {
         return users.findById(id)
                 .map(UserPrincipal::new)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                .orElseThrow(() ->
+                        new UsernameNotFoundException("User not found"));
     }
 }
